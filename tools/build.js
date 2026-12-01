@@ -56,7 +56,8 @@ li { margin: .35rem 0; }
 @media (prefers-reduced-motion: reduce) { .coord { white-space: normal; } .coord span { animation: none; padding-left: 0; color:#fff; } }
 .memorial { margin: 2.2rem 0 1rem; color: #bbb; }
 .memorial p { margin: .15rem 0; }
-.memorial p:first-child { color: #fff; letter-spacing: .04em; margin-bottom: .5rem; }
+.memorial p:nth-child(2) { color: #fff; letter-spacing: .04em; margin-bottom: .5rem; }
+.memorial p:first-child { color: #fff; letter-spacing: .04em; }
 .sig { margin: .6rem 0 1rem; }
 .palette { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .4rem; }
 .palette li { color: var(--c); margin: 0; }
@@ -107,7 +108,7 @@ function odtContent() {
     if (b.epi) return `<text:p text:style-name="EpiNote">${esc(b.note)}</text:p>` +
       b.epi.map(l => `<text:p text:style-name="Epi">${esc(l)}</text:p>`).join('') +
       `<text:p text:style-name="EpiSrc">${esc(b.src)}</text:p>`;
-    if (b.memorial) return b.memorial.map((l, i) => `<text:p text:style-name="${i ? 'Memo' : 'MemoHead'}">${esc(l)}</text:p>`).join('');
+    if (b.memorial) return b.memorial.map((l, i) => `<text:p text:style-name="${i > 1 ? 'Memo' : 'MemoHead'}">${esc(l)}</text:p>`).join('');
     if (b.h) return `<text:h text:style-name="H2" text:outline-level="2">${esc(b.h)}</text:h>`;
     if (b.p) return `<text:p text:style-name="Body">${oi(b.p)}</text:p>`;
     if (b.quote) return `<text:p text:style-name="Manifest">${oi(b.quote)}</text:p>`;
