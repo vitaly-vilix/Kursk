@@ -17,7 +17,8 @@ function html() {
     if (b.h) return `<h2>${esc(b.h)}</h2>`;
     if (b.p) return `<p>${hi(b.p)}</p>`;
     if (b.quote) return `<blockquote class="manifest">${hi(b.quote)}</blockquote>`;
-    if (b.coord) return `<div class="coord" aria-label="Строка-координата"><span>${esc(b.coord)}</span></div>`;
+    if (b.coord) return b.plain ? `<p class="sig"><code>${esc(b.coord)}</code></p>`
+      : `<div class="coord" aria-label="Строка-координата"><span data-live>${esc(b.coord)}</span></div>`;
     if (b.ul) return `<ul>${b.ul.map(li => `<li>${hi(li)}</li>`).join('')}</ul>`;
     if (b.palette) return `<ul class="palette">${b.palette.map(([n, c]) =>
       `<li style="--c:${c}"><span class="sw"></span>${esc(n)} <code>${c}</code></li>`).join('')}</ul>`;
@@ -46,12 +47,11 @@ h2 { font-weight: normal; font-size: 1.35rem; margin: 3rem 0 .8rem; color: #fff;
 code { font-family: var(--mono); font-size: .88em; color: #fff; }
 ul { padding-left: 1.2rem; }
 li { margin: .35rem 0; }
-.coord { overflow: hidden; white-space: nowrap; margin: 1.2rem 0; padding: .6rem 0; border-top: 1px solid #111; border-bottom: 1px solid #111; }
-.coord span { display: inline-block; font-family: var(--mono); font-size: .95rem; padding-left: 100%;
-  animation: sail 90s linear infinite, pulse 13s ease-in-out infinite; }
-@keyframes sail { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.coord { margin: 1.2rem 0; padding: .6rem 0; border-top: 1px solid #111; border-bottom: 1px solid #111; }
+.coord span { font-family: var(--mono); font-size: .95rem; animation: pulse 13s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { color:#000; } 50% { color:#fff; } }
-@media (prefers-reduced-motion: reduce) { .coord { white-space: normal; } .coord span { animation: none; padding-left: 0; color:#fff; } }
+@media (prefers-reduced-motion: reduce) { .coord span { animation: none; color:#fff; } }
+.sig { margin: .6rem 0 1rem; }
 .palette { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .4rem; }
 .palette li { color: var(--c); margin: 0; }
 .palette .sw { display: inline-block; width: .9em; height: .9em; margin-right: .5em; background: var(--c); vertical-align: -.1em; }
@@ -64,6 +64,25 @@ li { margin: .35rem 0; }
 ${body}
 <p class="made">${esc(doc.made)}</p>
 </main>
+<script>
+// Строка-координата: момент и часовой пояс этой машины, без сети. Пример из канона — запасной вариант.
+(function () {
+  var el = document.querySelector('[data-live]'); if (!el || !window.Intl) return;
+  var cosmos = el.textContent.split('.. ').slice(2).join('.. ');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    var day = d.toLocaleDateString('ru-RU', { weekday: 'short' }).replace('.', '');
+    var mon = d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
+    var abbr = (d.toLocaleTimeString('ru-RU', { timeZoneName: 'short' }).split(' ').pop()) || '';
+    var off = -d.getTimezoneOffset(), sign = off < 0 ? '-' : '+'; off = Math.abs(off);
+    var zone = tz + ' (' + abbr + ', ' + sign + pad(Math.floor(off / 60)) + pad(off % 60) + ')';
+    el.textContent = day + ' ' + pad(d.getDate()) + ' ' + mon + ' ' + d.getFullYear() + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + '.. ' + zone + '.. ' + cosmos;
+  }
+  tick(); setInterval(tick, 15000);
+})();
+</script>
 </body>
 </html>
 `;
