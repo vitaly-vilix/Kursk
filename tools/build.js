@@ -14,6 +14,7 @@ function html() {
   const body = doc.blocks.map(b => {
     if (b.epi) return `<figure class="epi"><figcaption>${esc(b.note)}</figcaption>` +
       `<blockquote>${b.epi.map(esc).join('<br>')}</blockquote><p class="src">${esc(b.src)}</p></figure>`;
+    if (b.memorial) return `<section class="memorial">${b.memorial.map(l => `<p>${esc(l)}</p>`).join('')}</section>`;
     if (b.h) return `<h2>${esc(b.h)}</h2>`;
     if (b.p) return `<p>${hi(b.p)}</p>`;
     if (b.quote) return `<blockquote class="manifest">${hi(b.quote)}</blockquote>`;
@@ -47,10 +48,15 @@ h2 { font-weight: normal; font-size: 1.35rem; margin: 3rem 0 .8rem; color: #fff;
 code { font-family: var(--mono); font-size: .88em; color: #fff; }
 ul { padding-left: 1.2rem; }
 li { margin: .35rem 0; }
-.coord { margin: 1.2rem 0; padding: .6rem 0; border-top: 1px solid #111; border-bottom: 1px solid #111; }
-.coord span { font-family: var(--mono); font-size: .95rem; animation: pulse 13s ease-in-out infinite; }
+.coord { overflow: hidden; white-space: nowrap; margin: 1.2rem 0; padding: .6rem 0; border-top: 1px solid #111; border-bottom: 1px solid #111; }
+.coord span { display: inline-block; font-family: var(--mono); font-size: .95rem; padding-left: 100%;
+  animation: sail 90s linear infinite, pulse 13s ease-in-out infinite; }
+@keyframes sail { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes pulse { 0%,100% { color:#000; } 50% { color:#fff; } }
-@media (prefers-reduced-motion: reduce) { .coord span { animation: none; color:#fff; } }
+@media (prefers-reduced-motion: reduce) { .coord { white-space: normal; } .coord span { animation: none; padding-left: 0; color:#fff; } }
+.memorial { margin: 2.2rem 0 1rem; color: #bbb; }
+.memorial p { margin: .15rem 0; }
+.memorial p:first-child { color: #fff; letter-spacing: .04em; margin-bottom: .5rem; }
 .sig { margin: .6rem 0 1rem; }
 .palette { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .4rem; }
 .palette li { color: var(--c); margin: 0; }
@@ -101,6 +107,7 @@ function odtContent() {
     if (b.epi) return `<text:p text:style-name="EpiNote">${esc(b.note)}</text:p>` +
       b.epi.map(l => `<text:p text:style-name="Epi">${esc(l)}</text:p>`).join('') +
       `<text:p text:style-name="EpiSrc">${esc(b.src)}</text:p>`;
+    if (b.memorial) return b.memorial.map((l, i) => `<text:p text:style-name="${i ? 'Memo' : 'MemoHead'}">${esc(l)}</text:p>`).join('');
     if (b.h) return `<text:h text:style-name="H2" text:outline-level="2">${esc(b.h)}</text:h>`;
     if (b.p) return `<text:p text:style-name="Body">${oi(b.p)}</text:p>`;
     if (b.quote) return `<text:p text:style-name="Manifest">${oi(b.quote)}</text:p>`;
@@ -129,6 +136,8 @@ const odtStyles = `<?xml version="1.0" encoding="UTF-8"?>
   pst('Title', 'fo:margin-bottom="0.1cm"', `${SERIF} fo:font-size="24pt"`) +
   pst('Byline', 'fo:margin-bottom="0.6cm"', `${SERIF} fo:font-size="9pt" fo:color="#666666"`) +
   pst('H2', 'fo:margin-top="0.6cm" fo:margin-bottom="0.2cm" fo:keep-with-next="always"', `${SERIF} fo:font-size="15pt" fo:font-weight="bold"`) +
+  pst('MemoHead', 'fo:margin-top="0.4cm" fo:margin-bottom="0.15cm"', `${SERIF} fo:font-size="12pt"`) +
+  pst('Memo', 'fo:margin-bottom="0.05cm"', `${SERIF} fo:font-size="11pt" fo:color="#444444"`) +
   pst('EpiNote', 'fo:margin-top="0.5cm"', `${MONO} fo:font-size="7pt" fo:color="#888888" fo:text-transform="uppercase"`) +
   pst('Epi', 'fo:margin-left="0.5cm"', `${SERIF} fo:font-size="12pt" fo:font-style="italic"`) +
   pst('EpiSrc', 'fo:margin-left="1.5cm"', `${SERIF} fo:font-size="9.5pt" fo:color="#666666"`) +
