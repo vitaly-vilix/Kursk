@@ -16,3 +16,11 @@ Vitaly-vilix 2026. LCL 1.0 (LICENSE.md)
 
 Канон: Kursk.html (открыть в браузере) или Kursk.odt.
 Текст канона — tools/kursk.js, сборка: node tools/build.js
+
+letters/ — письмо letter2ARKON в двух редакциях (.odt, .odt.orig, .html).
+images/  — три PDF-отображения письма.
+Все три отображения документа letter2ARKON.odt получены с помощью программ
+LibreOffice, doPDF11, PDF-XChange Editor — исключительно за счёт установки
+различных опций при печати документа.
+
+Отказ_автора(ов)_от_ответственности.txt — прочесть обязательно.
